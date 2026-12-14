@@ -4,7 +4,7 @@
 
 **A full DeepSeek AI assistant in your pocket: unzip and run on any Windows or Mac, with credit out of the box.**
 
-**作者 / Author：He Fangsheng (贺方升 / 贺去病; also known as Dosen) · [hequbing.com](https://www.hequbing.com)** — 开源项目总览：[hequbing.com](https://www.hequbing.com/#p-u-dsh) · 全部仓库：[GitHub @dongsheng123132](https://github.com/dongsheng123132)
+**作者 / Author：He Fangsheng (贺方升 / 贺去病; also known as Dosen) · [hequbing.com](https://www.hequbing.com)** — 开源项目总览：[hequbing.com](https://www.hequbing.com/projects/u-dsh) · 全部仓库：[GitHub @dongsheng123132](https://github.com/dongsheng123132)
 
 [![Latest Release](https://img.shields.io/github/v/release/dongsheng123132/u-dsh-deepseek-harness-portable)](../../releases/latest)
 [![Release Date](https://img.shields.io/github/release-date/dongsheng123132/u-dsh-deepseek-harness-portable)](../../releases)
@@ -274,4 +274,3 @@ build as U-DSH or Xiapan Cloud: users would mistake it for this project and send
 - [CliFleet](https://github.com/dongsheng123132/clifleet): 原名 OpenCodex。以项目文件夹为起点，在同一工作台分屏运行 AI 编程终端；轻量原生桌面应用，持续迭代中。
 - [Harness Doctor](https://github.com/dongsheng123132/harness-doctor): 只读检查 DSH、Claude Code、Codex 与 OpenClaw 的路径、版本和环境，生成脱敏支持包。
 
-全部项目见[官网项目索引](https://www.hequbing.com/#p-u-dsh)。
