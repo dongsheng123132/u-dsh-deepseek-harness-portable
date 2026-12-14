@@ -4,7 +4,7 @@
 
 **A full DeepSeek AI assistant in your pocket: unzip and run on any Windows or Mac, with credit out of the box.**
 
-**作者 / Author：He Fangsheng (贺方升 / 贺去病; also known as Dosen) · [hequbing.com](https://www.hequbing.com)** — 开源项目总览：[hequbing.com](https://www.hequbing.com/#works) · 全部仓库：[GitHub @dongsheng123132](https://github.com/dongsheng123132)
+**作者 / Author：He Fangsheng (贺方升 / 贺去病; also known as Dosen) · [hequbing.com](https://www.hequbing.com)** — 开源项目总览：[hequbing.com](https://www.hequbing.com/#p-u-dsh) · 全部仓库：[GitHub @dongsheng123132](https://github.com/dongsheng123132)
 
 [![Latest Release](https://img.shields.io/github/v/release/dongsheng123132/u-dsh-deepseek-harness-portable)](../../releases/latest)
 [![Release Date](https://img.shields.io/github/release-date/dongsheng123132/u-dsh-deepseek-harness-portable)](../../releases)
