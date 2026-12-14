@@ -265,3 +265,13 @@ are *not* granted along with the code license.
 Fork it, modify it, sell it — but please **ship under your own name and icon**. Don't distribute your
 build as U-DSH or Xiapan Cloud: users would mistake it for this project and send you our support load
 (and us yours). Xiapan Cloud credit is served only to official builds.
+
+<!-- xlink:related -->
+
+## 相关项目
+
+- [U-Claw 虾盘](https://github.com/dongsheng123132/u-claw): 便携 U 盘工作空间，让配置、记忆与会话随身带走。公开源码，持续迭代。
+- [CliFleet](https://github.com/dongsheng123132/clifleet): 原名 OpenCodex。以项目文件夹为起点，在同一工作台分屏运行 AI 编程终端；轻量原生桌面应用，持续迭代中。
+- [Harness Doctor](https://github.com/dongsheng123132/harness-doctor): 只读检查 DSH、Claude Code、Codex 与 OpenClaw 的路径、版本和环境，生成脱敏支持包。
+
+全部项目见[官网项目索引](https://www.hequbing.com/#p-u-dsh)。
