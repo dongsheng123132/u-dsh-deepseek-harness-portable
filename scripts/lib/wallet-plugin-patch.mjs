@@ -13,8 +13,11 @@ export const WALLET_PLUGIN_ID = 'xiapan-wallet'
 
 export function appendWalletPluginToBundlePatch(source, pluginName, { comment = 'U-DSH：虾盘云设备钱包（余额 / 一键充值），挂在左下角' } = {}) {
   if (source.includes(WALLET_PLUGIN_ID)) return source
-  const lines = source.split('\n')
-  const start = lines.findIndex((line) => line === '- insert:')
+  // npm 包里的 YAML 是 LF，但别假设：Windows 侧工具改写成 CRLF 时也要能认出来
+  // （Neon 复核指出 line === '- insert:' 会被行尾 \r 卡住）。
+  const eol = source.includes('\r\n') ? '\r\n' : '\n'
+  const lines = source.split(/\r?\n/)
+  const start = lines.findIndex((line) => line.trimEnd() === '- insert:')
   const row = [
     `    # ${comment}`,
     `    - id: ${WALLET_PLUGIN_ID}`,
@@ -22,7 +25,7 @@ export function appendWalletPluginToBundlePatch(source, pluginName, { comment = 
   ]
   if (start === -1) {
     const trimmed = source.replace(/\s*$/, '')
-    return `${trimmed}\n\n- insert:\n${row.join('\n')}\n`
+    return `${trimmed}${eol}${eol}- insert:${eol}${row.join(eol)}${eol}`
   }
   // 顶层 `- insert:` 之后，第一条顶格（非缩进、非空行）的行就是下一个 patch op（或文件尾）。
   let end = start + 1
@@ -39,5 +42,5 @@ export function appendWalletPluginToBundlePatch(source, pluginName, { comment = 
     break
   }
   lines.splice(end, 0, ...row)
-  return lines.join('\n')
+  return lines.join(eol)
 }

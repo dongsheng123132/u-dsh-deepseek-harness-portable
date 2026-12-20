@@ -83,3 +83,14 @@ test('没有 insert 块时新建一个顶层 insert op（仍是合法 YAML）', 
   assert.equal(patch[0].id, 'agent-preset-registry')
   assert.deepEqual(patch[1].insert, [{ id: WALLET_PLUGIN_ID, name: PLUGIN }])
 })
+
+test('CRLF 换行的 patch 文件也认得出 - insert: 块（不会误新建第二个 insert op）', () => {
+  const out = appendWalletPluginToBundlePatch(RC4_STYLE.replaceAll('\n', '\r\n'), PLUGIN)
+  const patch = parsePatch(out)
+  const inserts = patch.filter((op) => Array.isArray(op.insert))
+  assert.equal(inserts.length, 1)
+  assert.deepEqual(inserts[0].insert.map((r) => r.id), ['shared-texture', 'workspace', WALLET_PLUGIN_ID])
+  assert.deepEqual(patch.find((op) => op.id === 'agent-preset-registry'), {
+    id: 'agent-preset-registry', disabled: false, config: { default: 'standard' },
+  })
+})
