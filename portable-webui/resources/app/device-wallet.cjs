@@ -239,8 +239,10 @@ function createApplyKey({ engineRoot, dshHome }) {
       if (Array.isArray(existing?.models) && existing.models.length > 0) models = existing.models
       else throw error
     }
+    // 不继承旧 provider 对象：DSH 0.3.0 起 llm-pi-ai 会拒绝已移除字段（provider/maxRetries/
+    // maxRetryDelayMs 等），老盘 settings.yaml 里带着这些键会让内核起不来。钱包只写它自己
+    // 认识的这几个字段，每次都是一份 0.3 合法的干净配置。
     providers[XIAPAN_PROVIDER_ID] = {
-      ...(existing && typeof existing === 'object' ? existing : {}),
       displayName: '虾盘云',
       apiKeyEnv: XIAPAN_CREDENTIAL_REF,
       api: 'openai-completions',
@@ -427,7 +429,7 @@ function createDeviceWallet({ root, engineRoot, fetch: fetchImpl } = {}) {
     const settled = await finishPending(state)
     if (settled.pendingKey) throw new Error('新 Key 暂时未验证通过，旧 Key 仍有效；稍后重试即可')
     await applyKey(settled.apiKey)
-    return { message: '已换成新 Key，余额保持不变', apiKeyMasked: maskApiKey(settled.apiKey) }
+    return { message: '已换成新 Key，余额保持不变（重启 U-DSH 后生效）', apiKeyMasked: maskApiKey(settled.apiKey) }
   }
 
   async function adopt(value) {
@@ -436,7 +438,7 @@ function createDeviceWallet({ root, engineRoot, fetch: fetchImpl } = {}) {
     const current = store.get()
     store.set({ ...current, apiKey, walletId: '', pendingKey: '', pendingKind: '', pendingFrom: '' })
     await applyKey(apiKey)
-    return { message: '已启用这把 Key', apiKeyMasked: maskApiKey(apiKey) }
+    return { message: '已启用这把 Key（重启 U-DSH 后生效）', apiKeyMasked: maskApiKey(apiKey) }
   }
 
   async function resetLocal() {
@@ -450,7 +452,7 @@ function createDeviceWallet({ root, engineRoot, fetch: fetchImpl } = {}) {
     await applyKey(null)
     store.set({ ...EMPTY_STATE })
     const rebound = await ensure()
-    return { message: rebound.apiKey ? '已移除旧钱包，并创建了新的空钱包' : '已移除本机钱包，联网后会创建新的空钱包', apiKeyMasked: maskApiKey(rebound.apiKey) }
+    return { message: rebound.apiKey ? '已移除旧钱包，并创建了新的空钱包（重启 U-DSH 后生效）' : '已移除本机钱包，联网后会创建新的空钱包（重启 U-DSH 后生效）', apiKeyMasked: maskApiKey(rebound.apiKey) }
   }
 
   return { ensure, status, rotate, adopt, resetLocal, rechargeUrl, maskApiKey, storeFile, ensureEndpoints: endpoints }
