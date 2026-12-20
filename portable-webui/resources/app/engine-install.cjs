@@ -46,6 +46,23 @@ function entryRel() { return path.join('node_modules', '@deepseek-ai', 'dsh', 'l
 function readJson(file) { try { return JSON.parse(readFileSync(file, 'utf8')) } catch { return null } }
 
 /**
+ * 解 engine.tar.gz 用哪个 tar。
+ * Windows 上裸 'tar' 会命中 PATH 里排在 System32 前面的 Git for Windows GNU tar
+ * （实测 pc-6946：.uking\runtime\git\usr\bin\tar.exe GNU tar 1.35 对 0.3 的 185MB
+ * 归档报 `gzip: stdin: unexpected end of file`、tar exit 128，而同一文件 SHA-256
+ * 与 engine.json 完全一致）；System32 自带的 bsdtar 同文件 1.7s 解出 4.8 万条目。
+ * 所以 Windows 固定优先 %SystemRoot%\System32\tar.exe，找不到才退回 PATH 的 tar。
+ */
+function tarExecutable(platform = process.platform, env = process.env, fileExists = existsSync) {
+  if (platform === 'win32') {
+    const systemRoot = env.SystemRoot || env.SYSTEMROOT || env.windir || 'C:\\Windows'
+    const bsdtar = path.join(systemRoot, 'System32', 'tar.exe')
+    if (fileExists(bsdtar)) return bsdtar
+  }
+  return 'tar'
+}
+
+/**
  * 读 appRoot 里随包的引擎版本。
  * 单文件归档形态下 node_modules 在归档里面，读不到，所以打包时会在旁边写一份
  * engine.json（{version, engine, nodeRel, entry}）；松散目录形态仍回退到读包。
@@ -259,8 +276,15 @@ function extractEngineTar(appRoot, target, version, rel) {
   mkdirSync(staging, { recursive: true })
   const started = Date.now()
   log(`解包 ${found.name}（${(statSync(archive).size / 1024 ** 2).toFixed(1)} MB）→ ${target}`)
-  // Windows 10 1803+ / macOS / Linux 都自带 bsdtar 或 GNU tar（两者都认 -xzf）。
-  execFileSync('tar', [found.gzip ? '-xzf' : '-xf', archive, '-C', staging], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true })
+  // Windows 10 1803+ / macOS / Linux 都自带 bsdtar 或 GNU tar（两者都认 -xzf）；
+  // Windows 必须挑 System32 的 bsdtar，别让 PATH 里的 Git GNU tar 抢到（见 tarExecutable）。
+  try {
+    execFileSync(tarExecutable(), [found.gzip ? '-xzf' : '-xf', archive, '-C', staging], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true })
+  } catch (error) {
+    // 解包失败别把半截 staging 目录留在客户机引擎缓存里。
+    rmSync(staging, { recursive: true, force: true })
+    throw error
+  }
   // 归档里可以只放闭包（省掉 U 盘上再存一份 Node 的 110MB）；
   // 缺 Node 运行时就把随包（盘上）那份拷进来——只有一个大文件，拷得很快。
   if (!existsSync(path.join(staging, rel.node)) && existsSync(path.join(appRoot, 'runtime'))) {
@@ -317,4 +341,4 @@ function resolveEngine({ appRoot, mode, platform = process.platform, arch = proc
   return { mode: chosen, engineRoot: target, nodeExe: path.join(target, rel.node), entry: path.join(target, rel.entry), dataRoot: path.join(root, 'data', 'dsh-home') }
 }
 
-module.exports = { resolveEngine, pickMode, hostEngineBase, nodeRel, entryRel, MANIFEST, ENGINE_TAR, ENGINE_TAR_GZ, ENGINE_JSON, sweepStaleTempEngines }
+module.exports = { resolveEngine, pickMode, hostEngineBase, nodeRel, entryRel, tarExecutable, MANIFEST, ENGINE_TAR, ENGINE_TAR_GZ, ENGINE_JSON, sweepStaleTempEngines }

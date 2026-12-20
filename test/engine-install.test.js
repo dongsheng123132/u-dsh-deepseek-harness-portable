@@ -7,9 +7,21 @@ import path from 'node:path'
 import test from 'node:test'
 
 const require = createRequire(import.meta.url)
-const { resolveEngine, pickMode } = require('../portable-webui/resources/app/engine-install.cjs')
+const { resolveEngine, pickMode, tarExecutable } = require('../portable-webui/resources/app/engine-install.cjs')
 
 const VERSION = '9.9.9'
+
+test('tarExecutable: Windows 固定优先 System32 的 bsdtar，不让 PATH 里的 Git GNU tar 抢到', () => {
+  const probed = []
+  const systemTar = path.join('D:\\Win', 'System32', 'tar.exe')
+  const found = tarExecutable('win32', { SystemRoot: 'D:\\Win' }, (candidate) => { probed.push(candidate); return candidate === systemTar })
+  assert.equal(found, systemTar)
+  assert.deepEqual(probed, [systemTar])
+  // 系统盘没有 System32 tar 才退回 PATH 的 tar
+  assert.equal(tarExecutable('win32', { SystemRoot: 'D:\\Win' }, () => false), 'tar')
+  // 非 Windows 不碰 Windows 路径
+  assert.equal(tarExecutable('darwin', {}, () => { throw new Error('should not probe') }), 'tar')
+})
 
 async function createApp(root) {
   const appRoot = path.join(root, 'resources', 'app')
