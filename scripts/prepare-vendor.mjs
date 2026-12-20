@@ -17,13 +17,14 @@
  *                                             # 不一致退出码 1（dist 链的门禁）
  */
 import { spawn } from 'node:child_process'
-import { appendFileSync, cpSync, existsSync, lstatSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, lstatSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { cp, mkdir, open, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { missingRequiredPeers, sha256, validateDshAt } from '../src/harness-validate.js'
 import { loadRuntimeChannel } from '../src/runtime-channel.js'
 import { prepareApiProxy } from './patch-harness-apiproxy.mjs'
+import { appendWalletPluginToBundlePatch } from './lib/wallet-plugin-patch.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const vendorDir = path.join(root, 'vendor')
@@ -298,9 +299,8 @@ function installWalletPlugin() {
   const patchFile = path.join(harnessDir, 'node_modules', '@deepseek-ai', 'dsh-web-app', 'cordis.patch.yml')
   if (existsSync(patchFile)) {
     const text = readFileSync(patchFile, 'utf8')
-    if (!text.includes('xiapan-wallet')) {
-      appendFileSync(patchFile, `\n    # U-DSH：虾盘云设备钱包（余额 / 一键充值），挂在左下角\n    - id: xiapan-wallet\n      name: '${pluginName}'\n`)
-    }
+    const updated = appendWalletPluginToBundlePatch(text, pluginName)
+    if (updated !== text) writeFileSync(patchFile, updated)
   }
   log(`已装入钱包插件：${pluginName}`)
 }

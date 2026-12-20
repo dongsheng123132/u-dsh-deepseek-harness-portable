@@ -60,7 +60,7 @@ jobs:
           --out dist/u-dsh
           --harness vendor/harness
           --runtime node-win-x64=vendor/runtime/win32-x64
-          --node-version 24.19.0
+          --node-version 24.24.0
           --zip
 
       - name: Verify zip packaging (POSIX-safe entries)

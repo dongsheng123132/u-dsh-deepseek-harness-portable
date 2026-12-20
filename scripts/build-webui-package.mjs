@@ -26,10 +26,11 @@
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { appendFileSync, chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createZipFromDirectory, verifyZipFile } from './lib/zip-archive.mjs'
+import { appendWalletPluginToBundlePatch } from './lib/wallet-plugin-patch.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -184,9 +185,8 @@ async function main() {
       const patchFile = path.join(staging, 'node_modules', '@deepseek-ai', 'dsh-web-app', 'cordis.patch.yml')
       if (existsSync(patchFile)) {
         const text = readFileSync(patchFile, 'utf8')
-        if (!text.includes('xiapan-wallet')) {
-          appendFileSync(patchFile, `\n    # U-DSH：虾盘云设备钱包（余额 / 一键充值），挂在 composer 工具条\n    - id: xiapan-wallet\n      name: '${pluginName}'\n`)
-        }
+        const updated = appendWalletPluginToBundlePatch(text, pluginName, { comment: 'U-DSH：虾盘云设备钱包（余额 / 一键充值），挂在 composer 工具条' })
+        if (updated !== text) writeFileSync(patchFile, updated)
         log(`已登记钱包插件到 dsh-web-app 的 patch 层：${pluginName}`)
       }
       log(`已装入钱包插件：${pluginName}`)
